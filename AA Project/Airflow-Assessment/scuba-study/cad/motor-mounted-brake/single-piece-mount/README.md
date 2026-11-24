@@ -12,6 +12,10 @@ The mount STL is oriented with the motor plate front face on the bed, at Z=0. It
 
 Motor estimates remain Ø108 × 48 mm body, Ø35 × 15 mm boss and Ø12 × 25 mm exposed shaft. Motor holes remain at (0,+44) and (0,−39) mm, with 7.5 mm printed clearance. Brake adapter slots retain 51 mm pitch and ±4 mm radial adjustment. Rotor plane remains 28 mm from the motor face. The brake adapter is separate metal hardware. Actual threads, adapter offsets and motor ports remain unverified.
 
+## Alignment audit · 24 Nov 2026
+
+User selected the front 160 mm A2 / CB-F160IS adapter. See `alignment-review.html`. The estimated rectangular pad corners overhang the rotor by 0.753 mm. Nominal axial clearances are 1.1 mm per side, not manufacturer setup values. Mount clearance checks do not verify pad alignment. Actual A2 hole-to-rotor transform and pad outline remain required. No guessed geometry correction applied.
+
 ## Evidence and limits
 
 `manifest.json` records the connected-solid check, bed envelope, selected non-interference checks and 3 mm local brake/control allowances. These apply to the estimated CMD23 model. Actual brake fit remains unverified. No structural or thermal qualification is claimed.

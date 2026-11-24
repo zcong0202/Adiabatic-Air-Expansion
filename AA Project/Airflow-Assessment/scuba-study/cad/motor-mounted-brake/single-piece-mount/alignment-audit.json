@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-24",
+  "selected_adapter": "Clarks A2 / CB-F160IS, front 160 mm (user confirmed)",
+  "basis": "OPEN-02 saved mesh; all caliper/pad/adapter offsets are estimates",
+  "rotor_radius_mm": 80.00000179266122,
+  "rotor_plane_mm": 28.0,
+  "rotor_faces_mm": [
+    27.1,
+    28.9
+  ],
+  "pad_xy_bounds_mm": [
+    [
+      68.0,
+      -11.0
+    ],
+    [
+      80.0,
+      11.0
+    ]
+  ],
+  "pad_outer_corner_radius_mm": 80.75270893288967,
+  "pad_outer_overhang_mm": 0.752707140228452,
+  "nominal_pad_to_rotor_gaps_mm": [
+    1.1000000000000014,
+    1.1000000000000014
+  ],
+  "pad_faces_parallel_to_rotor": true,
+  "pad_slot_midplane_matches_rotor": true,
+  "radial_outer_fit_pass": false,
+  "actual_pad_swept_track_fit_verified": false,
+  "actual_A2_adapter_transform_verified": false,
+  "overall_alignment_verified": false,
+  "note": "Earlier non-interference checks only tested mount clearance. Equal displayed gaps are not a specified CMD23 setup clearance. Pad shape and rotor thickness are not measured."
+}

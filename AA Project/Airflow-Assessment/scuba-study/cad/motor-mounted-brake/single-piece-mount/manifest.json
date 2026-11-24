@@ -1,5 +1,9 @@
 {
   "variant": "OPEN-02-SINGLE",
+  "selected_brake_adapter": "Clarks A2 / CB-F160IS, front 160 mm (user confirmed 2026-11-24)",
+  "pad_alignment_verified": false,
+  "alignment_audit": "alignment-audit.json",
+  "clearance_scope": "Mount non-interference only. Does not establish pad-to-rotor alignment.",
   "basis": "R07 motor datums and R06 image-estimated CMD23. Two-piece OPEN-01 and enclosed R07 retained separately.",
   "status": "Static fit prototype; no powered-use or containment rating.",
   "prints": [
