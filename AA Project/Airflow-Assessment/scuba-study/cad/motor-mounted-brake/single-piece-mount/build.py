@@ -89,3 +89,7 @@ if (ROOT/'viewer.template.html').exists():
 with zipfile.ZipFile(ROOT/'single-piece-mount-fit.zip','w',zipfile.ZIP_DEFLATED) as z:
  for f in ROOT.iterdir():
   if f.is_file() and f.suffix in ['.stl','.json','.html','.js','.py','.md','.png','.svg','.txt']:z.write(f,f.name)
+
+ for artifact in sorted((ROOT/'photo-dimensions').glob('*')):
+  if artifact.is_file():
+   z.write(artifact, artifact.relative_to(ROOT))
