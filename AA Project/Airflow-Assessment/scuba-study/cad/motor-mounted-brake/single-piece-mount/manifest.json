@@ -1,5 +1,5 @@
 {
-  "variant": "OPEN-05-SINGLE",
+  "variant": "OPEN-06-SINGLE",
   "selected_brake_adapter": "Clarks A2 / CB-F160IS, front 160 mm (user confirmed 2026-11-24)",
   "pad_alignment_verified": false,
   "alignment_audit": "alignment-audit.json",
@@ -12,7 +12,7 @@
       "extents_mm": [
         210.0,
         122.0,
-        77.0
+        74.0
       ],
       "single_closed_solid": true,
       "H2S_bed_fit": true
@@ -204,6 +204,17 @@
     "Functional metal shaft hub and disc bolt retention",
     "Hot strength, bearings, speed, brake duty and guard for powered tests"
   ],
+  "motor_facing_underside": {
+    "assembly_datum_z_mm": 0,
+    "material_below_datum_mm": 0.0,
+    "contact_face_span_xy_mm": [
+      210.0,
+      122.0
+    ],
+    "connected_contact_regions": 1,
+    "coplanar_area_mm2": 19084.09,
+    "mesh_check_tolerance_mm": 1e-05
+  },
   "brake_stack": {
     "basis": "Estimated CAD only. Contact areas are nominal planar mesh areas.",
     "same_side_of_disc_verified_in_CAD": true,
@@ -245,7 +256,7 @@
     "outer_edge_radius": 2,
     "tab_root_radius": 5,
     "return_arm_root_radius": 10,
-    "return_arm_thickness_at_x76": 8,
+    "return_arm_outer_flank_thickness_at_x76": 8,
     "previous_return_arm_thickness_at_x76": 5,
     "transverse_rib_root_thickness": 10
   }
