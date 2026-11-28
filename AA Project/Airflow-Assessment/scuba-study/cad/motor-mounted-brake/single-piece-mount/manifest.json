@@ -1,5 +1,5 @@
 {
-  "variant": "OPEN-02-SINGLE",
+  "variant": "OPEN-03-SINGLE",
   "selected_brake_adapter": "Clarks A2 / CB-F160IS, front 160 mm (user confirmed 2026-11-24)",
   "pad_alignment_verified": false,
   "alignment_audit": "alignment-audit.json",
@@ -10,8 +10,8 @@
     {
       "part": "single-piece-mount",
       "extents_mm": [
-        189.0,
-        152.0,
+        174.0,
+        122.0,
         28.0
       ],
       "single_closed_solid": true,
@@ -196,8 +196,7 @@
     ]
   ],
   "IS_pitch_mm": 51,
-  "print_orientation": "Motor plate front face on bed. Local supports required below offset brake arms/ring. No support-free claim.",
-  "integral_connections": 5,
+  "print_orientation": "Brake feet down, rotor plane vertical. Sloped arms and 45-degree hole crowns.",
   "plate_joint_hardware_removed": true,
   "open_items": [
     "Actual motor threads and ports",

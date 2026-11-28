@@ -1,0 +1,35 @@
+{
+  "slicer": "Bambu Studio 2.8.2",
+  "printer": "Bambu Lab H2S",
+  "support": "0",
+  "brim": "outer_only",
+  "brim_width_mm": "10",
+  "largest_downward_face_angle_from_vertical_deg": 45.0,
+  "bed_contact_mm2": 918.0,
+  "connected_meshes": 1,
+  "watertight": true,
+  "print_height_mm": 174.0,
+  "time": "2h 28m 57s",
+  "filament_g": 70.93,
+  "gcode_features": [
+    "Bottom surface",
+    "Bridge",
+    "Brim",
+    "Custom",
+    "Floating vertical shell",
+    "Gap infill",
+    "Inner wall",
+    "Internal solid infill",
+    "Outer wall",
+    "Overhang wall",
+    "Sparse infill",
+    "Top surface"
+  ],
+  "slice_status": "Success.",
+  "slicer_plate_warning": "",
+  "physical_print_verified": false,
+  "files": {
+    "H2S-mount-fit.3mf": "089b20405f4810fa8fd384b9bebad6d6857466e8d560aeff372d80f308a4922d",
+    "single-piece-mount-FIT-ONLY.stl": "c1f33fdd5535ecf20187db82f3ac37ae5ad2c7950eab60c79f0b0fa1a86761cc"
+  }
+}
