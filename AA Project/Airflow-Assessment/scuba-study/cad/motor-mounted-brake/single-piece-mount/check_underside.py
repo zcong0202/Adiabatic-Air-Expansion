@@ -30,7 +30,7 @@ def check_underside(mesh, drawing: Path):
     side = path(solid.rotate((-90, 0, 0)).project(), 158, 240)
     rear_view = path(footprint, 647, 200)
     drawing.write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" width="980" height="365" viewBox="0 0 980 365">
-<title>Flat motor-facing underside, OPEN-06</title><rect width="980" height="365" fill="white"/>
+<title>Flat motor-facing underside, OPEN-07</title><rect width="980" height="365" fill="white"/>
 <g font-family="Arial,sans-serif" fill="#1c3035">
 <text x="38" y="42" font-size="25" font-weight="bold">Motor-facing underside</text>
 <text x="38" y="79" font-size="16">Side elevation</text><text x="527" y="66" font-size="16">Rear contact face</text>

@@ -18,79 +18,34 @@ def mesh(ident):
  d=lookup[ident];return tm.Trimesh(d['vertices'],d['faces'],process=True)
 def cyl(r,h,p,n=64):
  m=tm.creation.cylinder(radius=r,height=h,sections=n);m.apply_translation(p);return m
-def box(size,p):
- m=tm.creation.box(size);m.apply_translation(p);return m
-def union(*m):return tm.boolean.union(list(m),engine='manifold')
 def cut(m,*b):return tm.boolean.difference([m,*b],engine='manifold')
-def hull(*m):return tm.convex.convex_hull(tm.util.concatenate(m).vertices)
-def holes(points,d,h,z):return [cyl(d/2,h,[x,y,z],32) for x,y in points]
-def slot(x,y,d,travel,h,z):return union(box([travel,d,h],[x,y,z]),cyl(d/2,h,[x-travel/2,y,z],32),cyl(d/2,h,[x+travel/2,y,z],32))
-plate_points=P['plate_bolt_xy'];mounts=[(118,y) for _,y in P['is_adapter_xy']]
-# Build from the common flat ends of the two brake feet towards the motor.
-# x decreases upwards on the print bed. Width and axial offsets grow at <= 1:1.
-def section(x, y0, y1, z0, z1):
- # R2 edge breaks run along the print direction. Keep the mating lands flat.
- r=min(2.,(z1-z0)/2,(y1-y0)/2)
- points=[]
- for yc,zc,start in [(y1-r,z1-r,0),(y0+r,z1-r,90),(y0+r,z0+r,180),(y1-r,z0+r,270)]:
-  for a in np.radians(np.linspace(start,start+90,9)):
-   if z0 == 0 and start >= 180:
-    # Preserve the full width of the motor-side seating face.
-    points.append([x, y0 if start == 180 else y1, 0])
-    break
-   points.append([x,yc+r*np.cos(a),zc+r*np.sin(a)])
- return np.asarray(points)
 
-def loft(stations):
- return union(*[tm.convex.convex_hull(np.vstack([a,b])) for a,b in zip(stations,stations[1:])])
-
-def root_arc(radius):
- # Circular inside corner. Each layer narrows away from the bed.
- for angle in np.linspace(0,math.pi/2,15):
-  yield 136-radius+radius*math.cos(angle), radius*(1-math.sin(angle))
-
-# Keep the A2 mounting face and the rear motor seating face fixed.
-heel=loft([section(x,13,42,0,74) for x in [150,136]])
-outer_tab=loft([section(x,13,42,57-offset,74) for x,offset in root_arc(5)] +
-               [section(120,13,39,57,74),section(110,17,31,57,74),section(108,17,31,57,74),
-                # A tapered lip closes the thin edge behind each screw-head recess.
-                section(106,17,31,59,74),section(101,17,31,64,74)])
-back_arm=loft([section(x,13,42,0,9+offset) for x,offset in root_arc(10)] +
-              [section(111,16,52,0,6.5),section(99,18,55,0,6.5),section(76,20,59,0,6.5),
-               section(61,11,60,0,6),section(47,-2,61,0,10)])
-# Keep depth on the brake side of the datum, along the outer flank of the caliper.
-flank=loft([section(136,35,42,0,9),section(126,35,42,0,9),
-            section(111,44,52,0,9),section(99,44,55,0,9),
-            section(76,44,59,0,8),section(61,44,60,0,6)])
-arm=union(heel,outer_tab,back_arm,flank)
-mirror=arm.copy();mirror.apply_scale([1,-1,1])
-# One transverse rib ties the two tab roots together, clear of the cable and bolts.
-tie=loft([section(150,-19,19,64,74),section(141,-19,19,64,74),
-          section(134,-19,19,68,74)])
-
-# Blend the shoulder of the plate around the tail with a tangent quadratic arc.
-plate_shoulder=[]
-for t in np.linspace(0,1,13):
- x,y=(1-t)**2*np.array([-35,61])+2*t*(1-t)*np.array([-40,61])+t*t*np.array([-45,56])
- plate_shoulder.append((x,y))
-plate=loft([section(x,-y,y,0,10) for x,y in [(47,61),*plate_shoulder,(-60,41)]])
-mount=union(arm,mirror,tie,plate)
-
-def roofed_slot(x,y,d,travel,z0,z1):
- # Tangents to the circular bore meet above it at 45 degrees. The nominal
- # screw clearance is preserved below that small relief at the crown.
- radius=d/2
- def end(cx):
-  circle=cyl(radius,z1-z0,[cx,y,(z0+z1)/2],96)
-  tip=np.array([[cx-radius*2**.5,y,z] for z in (z0,z1)])
-  return tm.convex.convex_hull(np.vstack([circle.vertices,tip]))
- if not travel:return end(x)
- return hull(end(x-travel/2),end(x+travel/2))
-
-mount=cut(mount,roofed_slot(0,0,40,0,-1,11),
-          *[roofed_slot(x,y,7.5,0,-1,11) for x,y in P['motor_mount_xy']],
-          *[roofed_slot(x,y,6.6,8,56,75) for x,y in mounts],
-          *[roofed_slot(x,y,11.6,8,67,75) for x,y in mounts])
+# The STEP solid is the master for the print and viewer meshes.
+import cadquery as cq
+from dataclasses import asdict
+from mount_cad import Fit, make_mount, fit_coupon
+fit = Fit()
+solid = make_mount(fit, tuple(y for _,y in P['motor_mount_xy']),
+                   tuple(y for _,y in P['is_adapter_xy']))
+step_path = ROOT/'motor-brake-mount.step'
+cq.exporters.export(solid, str(step_path))
+reopened = cq.importers.importStep(str(step_path)).val()
+assert reopened.isValid() and len(reopened.Solids()) == 1
+assert abs(reopened.Volume()-solid.Volume()) < .01
+# Check the clear shank and head cylinders at each nominal travel limit.
+for y in (44., -39.):
+ for shift in (-fit.motor_travel/2,fit.motor_travel/2):
+  shank = cq.Solid.makeCylinder(fit.motor_screw_d/2, 10, cq.Vector(0,y+shift,0))
+  assert solid.intersect(shank).Volume() < 1e-5
+for y in (-25.5,25.5):
+ for shift in (-fit.adapter_travel/2,fit.adapter_travel/2):
+  centre = 118+shift
+  shank = cq.Solid.makeCylinder(fit.adapter_screw_d/2, 17, cq.Vector(centre,y,57))
+  head = cq.Solid.makeCylinder((fit.head_recess_d-.6)/2, 6.8, cq.Vector(centre,y,67))
+  assert solid.intersect(shank).Volume() < 1e-5
+  assert solid.intersect(head).Volume() < 1e-5
+vertices, faces = solid.tessellate(.04, .08)
+mount = tm.Trimesh([v.toTuple() for v in vertices], faces, process=True)
 mount.process(validate=True)
 collar=mesh('hub')
 printed={'single-piece-mount':mount}
@@ -101,6 +56,13 @@ for ident,m in printed.items():
  q=m.copy();q.apply_transform(tm.transformations.rotation_matrix(math.pi/2,[0,1,0]));q.apply_translation([0,0,-q.bounds[0,2]]);q.export(ROOT/(ident+'-FIT-ONLY.stl'))
  reloaded=tm.load(ROOT/(ident+'-FIT-ONLY.stl'));assert reloaded.is_volume and len(reloaded.split())==1
  records.append({'part':ident,'extents_mm':np.round(m.extents,3).tolist(),'single_closed_solid':True,'H2S_bed_fit':True})
+coupon = fit_coupon(fit)
+coupon_vertices, coupon_faces = coupon.tessellate(.04,.08)
+coupon_mesh = tm.Trimesh([v.toTuple() for v in coupon_vertices],coupon_faces)
+assert coupon_mesh.is_volume and len(coupon_mesh.split()) == 1
+coupon_mesh.apply_transform(tm.transformations.rotation_matrix(math.pi/2,[0,1,0]))
+coupon_mesh.apply_translation([0,0,-coupon_mesh.bounds[0,2]])
+coupon_mesh.export(ROOT/'bolt-fit-coupon.stl')
 q=collar.copy();q.apply_translation([0,0,-q.bounds[0,2]]);q.export(ROOT/'shaft-collar-REFERENCE.stl')
 items=[]
 frame_d=dict(id='single-piece-mount',label='01 · One-piece motor / brake mount',color='#536871',kind='printed',explode=[0,0,-40],file='single-piece-mount-FIT-ONLY.stl',note='Motor plate and open brake support form one connected solid. The motor-facing underside is flat. Reinforcement runs along the brake-facing outer edges of both arms. The motor hole pattern is retained. Static fit only.',vertices=mount.vertices.tolist(),faces=mount.faces.tolist())
@@ -136,12 +98,13 @@ for part in ['caliper','barrel-adjuster','rear-adjuster','brake-pivot','arm-enve
   overlap=tm.boolean.intersection([m,allmeshes[target]],engine='manifold');v=0 if overlap.is_empty else float(overlap.volume)
   assert math.isfinite(v) and v<.01,(part,target,v)
   allowances.append({'envelope':part,'target':target,'overlap_mm3':round(v,6)})
-manifest={'variant':'OPEN-06-SINGLE','selected_brake_adapter':'Clarks A2 / CB-F160IS, front 160 mm (user confirmed 2026-11-24)','pad_alignment_verified':False,'alignment_audit':'alignment-audit.json','clearance_scope':'Mount non-interference only. Does not establish pad-to-rotor alignment.','basis':'R07 motor datums and R06 image-estimated CMD23. Two-piece OPEN-01 and enclosed R07 retained separately.','status':'Static fit prototype; no powered-use or containment rating.','prints':records,'collar':'Reference only; not a functioning torque/retention design.','selected_interference_checks':checks,'allowance_checks':allowances,'nominal_geometry_pass':True,'real_fit_verified':False,'shaft_z_mm':[15,40],'hub_z_mm':[18,38],'rotor_z_mm':28,'motor_mount_xy_mm':P['motor_mount_xy'],'IS_pitch_mm':51,'print_orientation':'Flat ends of the two outer yokes down, rotor plane vertical. Sloped arms and 45-degree hole crowns.','plate_joint_hardware_removed':True,'open_items':['Actual motor threads and ports','Actual brake/adapter dimensions and cable motion','Functional metal shaft hub and disc bolt retention','Hot strength, bearings, speed, brake duty and guard for powered tests']}
+manifest={'variant':'OPEN-07-SINGLE','selected_brake_adapter':'Clarks A2 / CB-F160IS, front 160 mm (user confirmed 2026-11-24)','pad_alignment_verified':False,'alignment_audit':'alignment-audit.json','clearance_scope':'Mount non-interference only. Does not establish pad-to-rotor alignment.','basis':'R07 motor datums and R06 image-estimated CMD23. Two-piece OPEN-01 and enclosed R07 retained separately.','status':'Static fit prototype; no powered-use or containment rating.','prints':records,'collar':'Reference only; not a functioning torque/retention design.','selected_interference_checks':checks,'allowance_checks':allowances,'nominal_geometry_pass':True,'real_fit_verified':False,'shaft_z_mm':[15,40],'hub_z_mm':[18,38],'rotor_z_mm':28,'motor_mount_xy_mm':P['motor_mount_xy'],'IS_pitch_mm':51,'print_orientation':'Flat ends of the two outer yokes down, rotor plane vertical. Rounded boss crown and radiused slots.','plate_joint_hardware_removed':True,'open_items':['Actual motor threads and ports','Actual brake/adapter dimensions and cable motion','Functional metal shaft hub and disc bolt retention','Hot strength, bearings, speed, brake duty and guard for powered tests']}
 from check_brake_stack import audit_stack, draw_sections
 from check_underside import check_underside
 manifest['motor_facing_underside'] = check_underside(mount, ROOT/'motor-underside.svg')
 manifest['brake_stack'] = audit_stack(allmeshes)
-manifest['mount_refinement_mm'] = {'outer_edge_radius':2,'tab_root_radius':5,'return_arm_root_radius':10,'return_arm_outer_flank_thickness_at_x76':8,'previous_return_arm_thickness_at_x76':5,'transverse_rib_root_thickness':10}
+manifest['parametric_fit_mm'] = asdict(fit)
+manifest['checked_step'] = {'file':step_path.name,'valid_solids':1,'volume_mm3':round(reopened.Volume(),2),'surface_types':sorted({f.geomType() for f in reopened.Faces()})}
 draw_sections(allmeshes, ROOT/'brake-sections.svg')
 # Export the same meshes shown in the browser. GLB uses metres.
 scene=tm.Scene()
@@ -160,7 +123,7 @@ if (ROOT/'viewer.template.html').exists():
  (ROOT/'index.html').write_text((ROOT/'viewer.template.html').read_text().replace('__ASSEMBLY__',json.dumps(items,separators=(',',':'))))
 with zipfile.ZipFile(ROOT/'single-piece-mount-fit.zip','w',zipfile.ZIP_DEFLATED) as z:
  for f in ROOT.iterdir():
-  if f.is_file() and f.suffix in ['.glb','.3mf','.stl','.json','.html','.js','.py','.md','.png','.svg','.txt']:z.write(f,f.name)
+  if f.is_file() and f.suffix in ['.step','.glb','.3mf','.stl','.json','.html','.js','.py','.md','.png','.svg','.txt']:z.write(f,f.name)
 
  for artifact in sorted((ROOT/'photo-dimensions').glob('*')):
   if artifact.is_file():

@@ -1,5 +1,5 @@
 {
-  "variant": "OPEN-06-SINGLE",
+  "variant": "OPEN-07-SINGLE",
   "selected_brake_adapter": "Clarks A2 / CB-F160IS, front 160 mm (user confirmed 2026-11-24)",
   "pad_alignment_verified": false,
   "alignment_audit": "alignment-audit.json",
@@ -10,8 +10,8 @@
     {
       "part": "single-piece-mount",
       "extents_mm": [
-        210.0,
-        122.0,
+        209.988,
+        120.0,
         74.0
       ],
       "single_closed_solid": true,
@@ -53,7 +53,7 @@
         "is-bolts",
         "single-piece-mount"
       ],
-      "overlap_mm3": 0
+      "overlap_mm3": 0.0
     },
     {
       "parts": [
@@ -196,7 +196,7 @@
     ]
   ],
   "IS_pitch_mm": 51,
-  "print_orientation": "Flat ends of the two outer yokes down, rotor plane vertical. Sloped arms and 45-degree hole crowns.",
+  "print_orientation": "Flat ends of the two outer yokes down, rotor plane vertical. Rounded boss crown and radiused slots.",
   "plate_joint_hardware_removed": true,
   "open_items": [
     "Actual motor threads and ports",
@@ -208,11 +208,11 @@
     "assembly_datum_z_mm": 0,
     "material_below_datum_mm": 0.0,
     "contact_face_span_xy_mm": [
-      210.0,
-      122.0
+      209.9881,
+      120.0
     ],
     "connected_contact_regions": 1,
-    "coplanar_area_mm2": 19084.09,
+    "coplanar_area_mm2": 17255.2,
     "mesh_check_tolerance_mm": 1e-05
   },
   "brake_stack": {
@@ -232,12 +232,12 @@
       {
         "pair": "Tab to A2",
         "y_side": "-",
-        "area_mm2": 212.38
+        "area_mm2": 244.62
       },
       {
         "pair": "Tab to A2",
         "y_side": "+",
-        "area_mm2": 213.5
+        "area_mm2": 243.5
       },
       {
         "pair": "A2 to caliper ear",
@@ -252,12 +252,30 @@
     ],
     "adapter_caliper_interference_mm3": 0.0
   },
-  "mount_refinement_mm": {
-    "outer_edge_radius": 2,
-    "tab_root_radius": 5,
-    "return_arm_root_radius": 10,
-    "return_arm_outer_flank_thickness_at_x76": 8,
-    "previous_return_arm_thickness_at_x76": 5,
-    "transverse_rib_root_thickness": 10
+  "parametric_fit_mm": {
+    "motor_screw_d": 6.0,
+    "motor_diametral_allowance": 0.8,
+    "coupon_width_tolerance": 0.2,
+    "motor_travel": 4.0,
+    "adapter_screw_d": 6.0,
+    "adapter_diametral_allowance": 0.6,
+    "adapter_travel": 8.0,
+    "head_recess_d": 12.6,
+    "boss_clear_d": 40.0,
+    "boss_crown_r": 4.0,
+    "tab_root_r": 5.0,
+    "return_root_r": 10.0
+  },
+  "checked_step": {
+    "file": "motor-brake-mount.step",
+    "valid_solids": 1,
+    "volume_mm3": 234990.59,
+    "surface_types": [
+      "BSPLINE",
+      "CYLINDER",
+      "EXTRUSION",
+      "PLANE",
+      "TORUS"
+    ]
   }
 }
