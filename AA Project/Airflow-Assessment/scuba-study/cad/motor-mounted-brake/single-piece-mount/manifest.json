@@ -1,5 +1,5 @@
 {
-  "variant": "OPEN-04-SINGLE",
+  "variant": "OPEN-05-SINGLE",
   "selected_brake_adapter": "Clarks A2 / CB-F160IS, front 160 mm (user confirmed 2026-11-24)",
   "pad_alignment_verified": false,
   "alignment_audit": "alignment-audit.json",
@@ -12,7 +12,7 @@
       "extents_mm": [
         210.0,
         122.0,
-        74.0
+        77.0
       ],
       "single_closed_solid": true,
       "H2S_bed_fit": true
@@ -221,12 +221,12 @@
       {
         "pair": "Tab to A2",
         "y_side": "-",
-        "area_mm2": 230.78
+        "area_mm2": 212.38
       },
       {
         "pair": "Tab to A2",
         "y_side": "+",
-        "area_mm2": 232.71
+        "area_mm2": 213.5
       },
       {
         "pair": "A2 to caliper ear",
@@ -240,5 +240,13 @@
       }
     ],
     "adapter_caliper_interference_mm3": 0.0
+  },
+  "mount_refinement_mm": {
+    "outer_edge_radius": 2,
+    "tab_root_radius": 5,
+    "return_arm_root_radius": 10,
+    "return_arm_thickness_at_x76": 8,
+    "previous_return_arm_thickness_at_x76": 5,
+    "transverse_rib_root_thickness": 10
   }
 }
