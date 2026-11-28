@@ -203,5 +203,40 @@
     "Actual brake/adapter dimensions and cable motion",
     "Functional metal shaft hub and disc bolt retention",
     "Hot strength, bearings, speed, brake duty and guard for powered tests"
-  ]
+  ],
+  "brake_stack": {
+    "basis": "Estimated CAD only. Contact areas are nominal planar mesh areas.",
+    "tab_seat_z_mm": -1.0,
+    "adapter_z_range_mm": [
+      -1.0,
+      26.0
+    ],
+    "lever_z_range_mm": [
+      48.0,
+      63.0
+    ],
+    "contacts": [
+      {
+        "pair": "Tab to A2",
+        "y_side": "-",
+        "area_mm2": 255.21
+      },
+      {
+        "pair": "Tab to A2",
+        "y_side": "+",
+        "area_mm2": 253.88
+      },
+      {
+        "pair": "A2 to caliper ear",
+        "y_side": "-",
+        "area_mm2": 166.37
+      },
+      {
+        "pair": "A2 to caliper ear",
+        "y_side": "+",
+        "area_mm2": 166.37
+      }
+    ],
+    "adapter_caliper_interference_mm3": 0.0
+  }
 }

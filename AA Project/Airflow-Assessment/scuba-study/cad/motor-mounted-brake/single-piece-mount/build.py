@@ -75,6 +75,8 @@ items.append(frame_d)
 keep=['hub','motor','shaft','motor-bolts','is-bolts','adapter','rotor','rotor-bolts','caliper','pads','brake-arm','barrel-adjuster','rear-adjuster','brake-pivot','pm-bolts','brake-wire','cable-lead','arm-envelope']
 for ident in keep:
  d=dict(lookup[ident])
+ if ident=='adapter':d.update(color='#bd793c',note='A2 interface estimate. The printed tabs contact its motor-facing side. The two post-mount bosses support the caliper ears. Actual casting offsets need measurement.')
+ if ident=='brake-arm':d.update(color='#167965',note='Cable lever on the outward side of the A2 adapter. The caliper carries the lever and holds one pad on each side of the rotor.')
  if ident=='hub':d.update(label='Shaft collar / disc hub · reference',file='shaft-collar-REFERENCE.stl',reference=True,note='Reference shape only. Plain disc holes and bore; no working threads, clamp, key or axial retention. Metal functional hub still required. Not for powered use.')
  if ident in ['motor','shaft']:d['explode']=[0,0,-110]
  items.append(d)
@@ -97,6 +99,18 @@ for part in ['caliper','barrel-adjuster','rear-adjuster','brake-pivot','arm-enve
   assert math.isfinite(v) and v<.01,(part,target,v)
   allowances.append({'envelope':part,'target':target,'overlap_mm3':round(v,6)})
 manifest={'variant':'OPEN-03-SINGLE','selected_brake_adapter':'Clarks A2 / CB-F160IS, front 160 mm (user confirmed 2026-11-24)','pad_alignment_verified':False,'alignment_audit':'alignment-audit.json','clearance_scope':'Mount non-interference only. Does not establish pad-to-rotor alignment.','basis':'R07 motor datums and R06 image-estimated CMD23. Two-piece OPEN-01 and enclosed R07 retained separately.','status':'Static fit prototype; no powered-use or containment rating.','prints':records,'collar':'Reference only; not a functioning torque/retention design.','selected_interference_checks':checks,'allowance_checks':allowances,'nominal_geometry_pass':True,'real_fit_verified':False,'shaft_z_mm':[15,40],'hub_z_mm':[18,38],'rotor_z_mm':28,'motor_mount_xy_mm':P['motor_mount_xy'],'IS_pitch_mm':51,'print_orientation':'Brake feet down, rotor plane vertical. Sloped arms and 45-degree hole crowns.','plate_joint_hardware_removed':True,'open_items':['Actual motor threads and ports','Actual brake/adapter dimensions and cable motion','Functional metal shaft hub and disc bolt retention','Hot strength, bearings, speed, brake duty and guard for powered tests']}
+from check_brake_stack import audit_stack, draw_sections
+manifest['brake_stack'] = audit_stack(allmeshes)
+draw_sections(allmeshes, ROOT/'brake-sections.svg')
+# Export the same meshes shown in the browser. GLB uses metres.
+scene=tm.Scene()
+for part in items:
+ if part['kind']=='clearance':continue
+ model=allmeshes[part['id']].copy()
+ model.apply_scale(.001)
+ model.visual.face_colors=tm.visual.color.hex_to_rgba(part['color'])
+ scene.add_geometry(model,node_name=part['id'],geom_name=part['id'])
+scene.export(ROOT/'full-assembly-reference.glb')
 (ROOT/'assembly.json').write_text(json.dumps(items,separators=(',',':')))
 (ROOT/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 print(json.dumps({'prints':records,'interference_checks':len(checks),'allowance_checks':len(allowances)}))

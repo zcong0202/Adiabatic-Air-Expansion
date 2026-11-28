@@ -37,9 +37,15 @@ def make_brake(rotor_z=28):
  rear_adjust=cyl(10,6,[76,0,7])
  pivot=cyl(5,2,[76,0,59],n=6)
  # Frame IS holes axial; caliper PM holes radial. Stock adapter offsets are provisional.
- adapter=union(*[cyl(8,8,[101,y,3]) for y in [-25.5,25.5]],box([10,51,8],[101,0,3]),
-               *[hull(cyl(8,8,[101,s*25.5,3]),cyl(8,12,[115,s*pm/2,18],'x')) for s in [-1,1]])
- adapter=cut(adapter,*[cyl(3.3,14,[101,y,3]) for y in [-25.5,25.5]],*[cyl(3.3,20,[115,y,18],'x') for y in [-pm/2,pm/2]])
+ # Approximate only the two stock interfaces. Route the web outside the
+ # caliper ears. Each ear ends at x=108, where the PM boss begins.
+ is_feet = [cyl(8,8,[101,s*25.5,3]) for s in [-1,1]]
+ adapter = union(box([10,51,8],[101,0,3]), *is_feet)
+ for sign,foot in zip([-1,1],is_feet):
+  heel = box([10,12,8],[114,sign*26,3])
+  pm_boss = cyl(8,12,[114,sign*pm/2,18],'x')
+  adapter = union(adapter,hull(foot,heel),hull(heel,pm_boss))
+ adapter=cut(adapter,*[cyl(3.3,20,[101,y,3]) for y in [-25.5,25.5]],*[cyl(3.3,40,[114,y,18],'x') for y in [-pm/2,pm/2]])
  pm_bolts=tm.util.concatenate([union(cyl(3,35 if y<0 else 40,[101 if y<0 else 103.5,y,18],'x'),cyl(5,5,[81,y,18],'x')) for y in [-pm/2,pm/2]])
  pads=tm.util.concatenate([box([12,22,2],[74,0,z]) for z in [25,31]])
  wire=link([104,-36,49],[89,35,57],.7)
