@@ -25,7 +25,7 @@ def cut(m,*b):return tm.boolean.difference([m,*b],engine='manifold')
 def hull(*m):return tm.convex.convex_hull(tm.util.concatenate(m).vertices)
 def holes(points,d,h,z):return [cyl(d/2,h,[x,y,z],32) for x,y in points]
 def slot(x,y,d,travel,h,z):return union(box([travel,d,h],[x,y,z]),cyl(d/2,h,[x-travel/2,y,z],32),cyl(d/2,h,[x+travel/2,y,z],32))
-plate_points=P['plate_bolt_xy'];mounts=P['is_adapter_xy']
+plate_points=P['plate_bolt_xy'];mounts=[(118,y) for _,y in P['is_adapter_xy']]
 # Build from the common flat ends of the two brake feet towards the motor.
 # x decreases upwards on the print bed. Width and axial offsets grow at <= 1:1.
 def section(x, y0, y1, z0, z1):
@@ -35,9 +35,17 @@ def loft(stations):
  return union(*[tm.convex.convex_hull(np.vstack([a,b])) for a,b in zip(stations,stations[1:])])
 
 # Each loft has planar sides. The centre gap closes gradually ahead of the motor.
-stations=[(114,12,39,-18,-1),(89,12,39,-18,-1),
-          (82,19,44,-17,-1),(61,12,60,0,6),(47,0,61,0,10)]
-arm=loft([section(*row) for row in stations])
+# An outer yoke carries the brake tabs back to the motor face around
+# the outside of the disc. With the radial edge down, both limbs grow
+# from the bed and their ends can stop freely.
+root=section(150,13,42,0,74)
+fork=section(136,13,42,0,74)
+heel=loft([root,fork])
+outer_tab=loft([section(136,13,42,57,74),section(120,13,39,57,74),
+                section(110,17,31,57,74),section(108,17,31,57,74)])
+back_arm=loft([section(136,13,42,0,6),section(99,18,46,0,6),
+               section(76,20,58,0,5),section(61,12,60,0,6),section(47,0,61,0,10)])
+arm=union(heel,outer_tab,back_arm)
 mirror=arm.copy();mirror.apply_scale([1,-1,1])
 # Flat motor face, with clipped corners for a smaller perimeter.
 plate=loft([section(x,-y,y,0,10) for x,y in [(47,61),(23,61),(-40,61),(-60,41)]])
@@ -56,8 +64,8 @@ def roofed_slot(x,y,d,travel,z0,z1):
 
 mount=cut(mount,roofed_slot(0,0,40,0,-1,11),
           *[roofed_slot(x,y,7.5,0,-1,11) for x,y in P['motor_mount_xy']],
-          *[roofed_slot(x,y,6.6,8,-20,1) for x,y in mounts],
-          *[roofed_slot(x,y,11.6,8,-20,-11) for x,y in mounts])
+          *[roofed_slot(x,y,6.6,8,56,75) for x,y in mounts],
+          *[roofed_slot(x,y,11.6,8,67,75) for x,y in mounts])
 mount.process(validate=True)
 collar=mesh('hub')
 printed={'single-piece-mount':mount}
@@ -70,13 +78,18 @@ for ident,m in printed.items():
  records.append({'part':ident,'extents_mm':np.round(m.extents,3).tolist(),'single_closed_solid':True,'H2S_bed_fit':True})
 q=collar.copy();q.apply_translation([0,0,-q.bounds[0,2]]);q.export(ROOT/'shaft-collar-REFERENCE.stl')
 items=[]
-frame_d=dict(id='single-piece-mount',label='01 · One-piece motor / brake mount',color='#536871',kind='printed',explode=[0,0,-40],file='single-piece-mount-FIT-ONLY.stl',note='Motor plate and open brake support form one connected solid. Two sloped arms merge into the plate. Motor and IS holes retained. Static fit only.',vertices=mount.vertices.tolist(),faces=mount.faces.tolist())
+frame_d=dict(id='single-piece-mount',label='01 · One-piece motor / brake mount',color='#536871',kind='printed',explode=[0,0,-40],file='single-piece-mount-FIT-ONLY.stl',note='Motor plate and open brake support form one connected solid. Twin arms pass outside the disc rim and return to the outward A2 face. The motor hole pattern is retained. Static fit only.',vertices=mount.vertices.tolist(),faces=mount.faces.tolist())
 items.append(frame_d)
 keep=['hub','motor','shaft','motor-bolts','is-bolts','adapter','rotor','rotor-bolts','caliper','pads','brake-arm','barrel-adjuster','rear-adjuster','brake-pivot','pm-bolts','brake-wire','cable-lead','arm-envelope']
 for ident in keep:
  d=dict(lookup[ident])
- if ident=='adapter':d.update(color='#bd793c',note='A2 interface estimate. The printed tabs contact its motor-facing side. The two post-mount bosses support the caliper ears. Actual casting offsets need measurement.')
- if ident=='brake-arm':d.update(color='#167965',note='Cable lever on the outward side of the A2 adapter. The caliper carries the lever and holds one pad on each side of the rotor.')
+ if ident=='is-bolts':
+  screw=mesh(ident)
+  screw.apply_scale([1,1,-1])
+  screw.apply_translation([17,0,56])
+  d.update(vertices=screw.vertices.tolist(),faces=screw.faces.tolist(),explode=[0,0,60],note='M6 reference. Insert from the exposed tab side towards the A2.')
+ if ident=='adapter':d.update(color='#bd793c',note='A2 interface estimate. The printed tabs reach around the disc to the lever side. The two post-mount bosses support the caliper ears. Actual casting offsets need measurement.')
+ if ident=='brake-arm':d.update(color='#167965',note='The cable lever shares the outward side of the disc with both caliper mounting ears. The caliper carries the lever and holds one pad on each side of the rotor.')
  if ident=='hub':d.update(label='Shaft collar / disc hub · reference',file='shaft-collar-REFERENCE.stl',reference=True,note='Reference shape only. Plain disc holes and bore; no working threads, clamp, key or axial retention. Metal functional hub still required. Not for powered use.')
  if ident in ['motor','shaft']:d['explode']=[0,0,-110]
  items.append(d)
@@ -98,7 +111,7 @@ for part in ['caliper','barrel-adjuster','rear-adjuster','brake-pivot','arm-enve
   overlap=tm.boolean.intersection([m,allmeshes[target]],engine='manifold');v=0 if overlap.is_empty else float(overlap.volume)
   assert math.isfinite(v) and v<.01,(part,target,v)
   allowances.append({'envelope':part,'target':target,'overlap_mm3':round(v,6)})
-manifest={'variant':'OPEN-03-SINGLE','selected_brake_adapter':'Clarks A2 / CB-F160IS, front 160 mm (user confirmed 2026-11-24)','pad_alignment_verified':False,'alignment_audit':'alignment-audit.json','clearance_scope':'Mount non-interference only. Does not establish pad-to-rotor alignment.','basis':'R07 motor datums and R06 image-estimated CMD23. Two-piece OPEN-01 and enclosed R07 retained separately.','status':'Static fit prototype; no powered-use or containment rating.','prints':records,'collar':'Reference only; not a functioning torque/retention design.','selected_interference_checks':checks,'allowance_checks':allowances,'nominal_geometry_pass':True,'real_fit_verified':False,'shaft_z_mm':[15,40],'hub_z_mm':[18,38],'rotor_z_mm':28,'motor_mount_xy_mm':P['motor_mount_xy'],'IS_pitch_mm':51,'print_orientation':'Brake feet down, rotor plane vertical. Sloped arms and 45-degree hole crowns.','plate_joint_hardware_removed':True,'open_items':['Actual motor threads and ports','Actual brake/adapter dimensions and cable motion','Functional metal shaft hub and disc bolt retention','Hot strength, bearings, speed, brake duty and guard for powered tests']}
+manifest={'variant':'OPEN-04-SINGLE','selected_brake_adapter':'Clarks A2 / CB-F160IS, front 160 mm (user confirmed 2026-11-24)','pad_alignment_verified':False,'alignment_audit':'alignment-audit.json','clearance_scope':'Mount non-interference only. Does not establish pad-to-rotor alignment.','basis':'R07 motor datums and R06 image-estimated CMD23. Two-piece OPEN-01 and enclosed R07 retained separately.','status':'Static fit prototype; no powered-use or containment rating.','prints':records,'collar':'Reference only; not a functioning torque/retention design.','selected_interference_checks':checks,'allowance_checks':allowances,'nominal_geometry_pass':True,'real_fit_verified':False,'shaft_z_mm':[15,40],'hub_z_mm':[18,38],'rotor_z_mm':28,'motor_mount_xy_mm':P['motor_mount_xy'],'IS_pitch_mm':51,'print_orientation':'Flat ends of the two outer yokes down, rotor plane vertical. Sloped arms and 45-degree hole crowns.','plate_joint_hardware_removed':True,'open_items':['Actual motor threads and ports','Actual brake/adapter dimensions and cable motion','Functional metal shaft hub and disc bolt retention','Hot strength, bearings, speed, brake duty and guard for powered tests']}
 from check_brake_stack import audit_stack, draw_sections
 manifest['brake_stack'] = audit_stack(allmeshes)
 draw_sections(allmeshes, ROOT/'brake-sections.svg')
