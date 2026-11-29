@@ -1,5 +1,5 @@
 {
-  "variant": "OPEN-07-SINGLE",
+  "variant": "OPEN-08-SINGLE",
   "selected_brake_adapter": "Clarks A2 / CB-F160IS, front 160 mm (user confirmed 2026-11-24)",
   "pad_alignment_verified": false,
   "alignment_audit": "alignment-audit.json",
@@ -212,7 +212,7 @@
       120.0
     ],
     "connected_contact_regions": 1,
-    "coplanar_area_mm2": 17255.2,
+    "coplanar_area_mm2": 17117.62,
     "mesh_check_tolerance_mm": 1e-05
   },
   "brake_stack": {
@@ -261,7 +261,7 @@
     "adapter_diametral_allowance": 0.6,
     "adapter_travel": 8.0,
     "head_recess_d": 12.6,
-    "boss_clear_d": 40.0,
+    "boss_clear_d": 42.0,
     "boss_crown_r": 4.0,
     "tab_root_r": 5.0,
     "return_root_r": 10.0
@@ -269,7 +269,7 @@
   "checked_step": {
     "file": "motor-brake-mount.step",
     "valid_solids": 1,
-    "volume_mm3": 234990.59,
+    "volume_mm3": 233614.55,
     "surface_types": [
       "BSPLINE",
       "CYLINDER",

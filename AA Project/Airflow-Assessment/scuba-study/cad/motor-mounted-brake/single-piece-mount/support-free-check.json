@@ -9,8 +9,8 @@
   "connected_meshes": 1,
   "watertight": true,
   "print_height_mm": 210.0,
-  "time": "3h 27m 51s",
-  "filament_g": 99.13,
+  "time": "3h 27m 56s",
+  "filament_g": 98.66,
   "gcode_features": [
     "Bottom surface",
     "Bridge",
@@ -29,8 +29,8 @@
   "slicer_plate_warning": "",
   "physical_print_verified": false,
   "files": {
-    "single-piece-mount-FIT-ONLY.stl": "8c75cf98860ac2ab5983f1dd4ab659a808e645088f349921a5dc80267c284cbd",
-    "H2S-mount-fit.3mf": "7adb41b663603fa95ce8127f0e90f570da8a6eef947c90d737817c264624f2d2",
+    "single-piece-mount-FIT-ONLY.stl": "8a214091b7ac5b180e986725ed93a70c8cc9a4784e5711308400821fb847e668",
+    "H2S-mount-fit.3mf": "886e6dfd318abc0d8e2f76a7afa72b58a2658600a80e17d172f50076cce71d16",
     "bolt-fit-coupon.stl": "60ab3ab2a074cf107419af6283eb06774f70359c5c1f2daf4ab847660b702740"
   },
   "slicer_log_note": "Stock profile emits a T65535 diagnostic. Project supplied for local slicing.",

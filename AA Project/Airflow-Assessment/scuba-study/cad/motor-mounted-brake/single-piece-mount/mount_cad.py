@@ -1,4 +1,4 @@
-"""Parametric B-rep for the OPEN-07 static fit mount. Dimensions in mm."""
+"""Parametric B-rep for the OPEN-08 static fit mount. Dimensions in mm."""
 from dataclasses import dataclass
 from math import sqrt
 from pathlib import Path
@@ -16,7 +16,7 @@ class Fit:
     adapter_diametral_allowance: float = 0.6
     adapter_travel: float = 8.0     # Radial
     head_recess_d: float = 12.6
-    boss_clear_d: float = 40.0
+    boss_clear_d: float = 42.0
     boss_crown_r: float = 4.0
     tab_root_r: float = 5.0
     return_root_r: float = 10.0

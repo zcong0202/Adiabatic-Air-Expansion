@@ -1,4 +1,4 @@
-# One-piece motor / brake mount · OPEN-07
+# One-piece motor / brake mount · OPEN-08
 
 Motor plate and brake support are one connected printed solid. No walls or cover. A transverse rib ties the brake tabs together. The tab roots have 5 mm fillets and the return-arm roots have 10 mm fillets. Rounded outer flanks reinforce the return arms. The full motor-facing underside shares one plane. The reinforcement sits on the brake side. Motor and brake attachment bolts remain.
 
@@ -10,9 +10,9 @@ Motor plate and brake support are one connected printed solid. No walls or cover
 
 Open `H2S-mount-fit.3mf` in Bambu Studio. Keep the saved orientation with both outer yokes on the bed. The rotor plane is vertical. Use the H2S 0.4 mm profile, generic PLA, a textured PEI plate and 0.2 mm layers. Supports are off. The 10 mm outer brim aids adhesion. The STL also ships in print orientation.
 
-Bambu Studio estimated 3 h 28 min and 99.13 g. The STL is one closed solid. Local bridges close the rounded slot roofs. The slice contains zero support paths. See `support-free-check.json`. This is a static fit print. Physical fit, print quality and strength under load still need tests.
+Bambu Studio estimated 3 h 28 min and 98.66 g. The STL is one closed solid. Local bridges close the rounded slot roofs. The slice contains zero support paths. See `support-free-check.json`. This is a static fit print. Physical fit, print quality and strength under load still need tests.
 
-Motor estimates remain Ø108 × 48 mm body, Ø35 × 15 mm boss and Ø12 × 25 mm exposed shaft. Motor holes remain at (0,+44) and (0,−39) mm, with adjustable slots. Brake adapter slots retain 51 mm pitch and ±4 mm radial adjustment. Rotor plane remains 28 mm from the motor face. The brake adapter is separate metal hardware. Actual threads, adapter offsets and motor ports remain unverified.
+Motor estimates remain Ø108 × 48 mm body, Ø35 × 15 mm boss and Ø12 × 25 mm exposed shaft. The center opening accepts a nominal Ø42 mm circle beneath its print crown. With the estimated Ø35 mm boss centred, radial clearance is 3.5 mm. Motor holes remain at (0,+44) and (0,−39) mm, with adjustable slots. Brake adapter slots retain 51 mm pitch and ±4 mm radial adjustment. Rotor plane remains 28 mm from the motor face. The brake adapter is separate metal hardware. Actual threads, adapter offsets and motor ports remain unverified.
 
 ## Slot dimensions and hardware fit
 
